@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="robots" content="noindex, nofollow">
+    <title>변신</title>
+    <style>
+      @font-face { font-family: "IM Fell English"; src: url("TemplateData/IMFellEnglish-Regular.ttf") format("truetype"); font-display: block; }
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; }
+      #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+      #unity-canvas { width: min(100vw, calc(100dvh * 9 / 16)); height: min(100dvh, calc(100vw * 16 / 9)); background: #000; display: block; outline: none; }
+      /* Loading: black page, one line of type, a hairline for progress. */
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #000; transition: opacity .5s ease; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      #loading-text { font-family: "IM Fell English", Georgia, "Times New Roman", serif; font-size: 22px; letter-spacing: .04em; color: #e9e5dc; }
+      #track { margin-top: 18px; width: min(46vw, 200px); height: 1px; background: #2a2a28; }
+      #bar { width: 0; height: 100%; background: #e9e5dc; transition: width .2s linear; }
+      #msg { position: fixed; left: 0; right: 0; bottom: 12px; text-align: center; color: #b3261e; font: 13px Georgia, serif; }
+    </style>
+  </head>
+  <body>
+    <div id="wrap"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+    <div id="loading">
+      <div id="loading-text">Loading&hellip;</div>
+      <div id="track"><div id="bar"></div></div>
+    </div>
+    <div id="msg"></div>
+    <!-- 방문·클릭 수 재기 (GoatCounter, 쿠키 없음). 게임 안 이벤트는 METTrack.jslib 가 보낸다. -->
+    <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+      var config = {
+        arguments: [],
+        dataUrl: "Build/bf00dfae1a7a25bdf6ea994a855a09f8.data",
+        frameworkUrl: "Build/4c67843ab1a4854493f0bef74d913ee2.framework.js",
+        codeUrl: "Build/b27b7e47c0a56d7e830115d51856e2bc.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "TM",
+        productName: "MET_Metamorphosis",
+        productVersion: "1.0",
+        showBanner: function (msg, type) { if (type == "error") document.querySelector("#msg").textContent = msg; },
+      };
+      // Cap render resolution on phones; the game is authored at 1080x1920.
+      config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      var script = document.createElement("script");
+      script.src = "Build/67334ad60e5db6a6b7b222f68d6986dc.loader.js";
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (p) {
+          document.querySelector("#bar").style.width = 100 * p + "%";
+        }).then(function () {
+          document.querySelector("#loading").className = "done";
+        }).catch(function (m) { document.querySelector("#msg").textContent = m; });
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>
