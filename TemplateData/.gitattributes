@@ -1,0 +1,4 @@
+# Cloud session cannot reach the LFS host, so these small web page images are plain git blobs.
+og.jpg !filter !diff !merge binary
+apple-touch-icon.png !filter !diff !merge binary
+title_ko.png !filter !diff !merge binary

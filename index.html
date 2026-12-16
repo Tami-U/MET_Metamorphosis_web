@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>변신 — 세계문학 플레이전집 1권</title>
+    <meta name="description" content="프란츠 카프카의 변신을 십 분짜리 게임으로. 설치 없이 폰과 PC에서 바로 플레이합니다. 결말은 책에서.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="세계문학 플레이전집">
+    <meta property="og:title" content="변신 — 프란츠 카프카">
+    <meta property="og:description" content="게임으로 십 분. 결말은 책에서.">
+    <meta property="og:url" content="https://tami-u.github.io/MET_Metamorphosis_web/">
+    <meta property="og:image" content="https://tami-u.github.io/MET_Metamorphosis_web/TemplateData/og.jpg">
+    <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#000000">
+    <link rel="canonical" href="https://tami-u.github.io/MET_Metamorphosis_web/">
+    <link rel="icon" href="TemplateData/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="TemplateData/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="TemplateData/apple-touch-icon.png">
+    <style>
+      @font-face { font-family: "IM Fell English"; src: url("TemplateData/IMFellEnglish-Regular.ttf") format("truetype"); font-display: block; }
+      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; touch-action: none; }
+      #wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+      #unity-canvas { width: min(100vw, calc(100dvh * 9 / 16)); height: min(100dvh, calc(100vw * 16 / 9)); background: #000; display: block; outline: none; }
+      /* Loading: the title fills from the bottom as the build downloads.
+         In Korean it is the same lettering, at the same place, as the game's title screen. */
+      #loading { position: fixed; inset: 0; background: #000; transition: opacity .5s ease; }
+      #loading.done { opacity: 0; pointer-events: none; }
+      #stage { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100vw, calc(100dvh * 9 / 16)); height: min(100dvh, calc(100vw * 16 / 9)); }
+      .fill { position: absolute; }
+      .fill > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .fill .dim { opacity: .09; }
+      .fill .lit { clip-path: inset(100% 0 0 0); transition: clip-path .25s linear; }
+      #t-tx .lit { clip-path: inset(0 100% 0 0); }
+      #t-tx .dim { position: static; display: block; width: auto; height: auto; }
+      #t-ko { left: 3.3%; top: 6.6%; width: 44.4%; aspect-ratio: 491 / 1178; }
+      #t-tx { left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; height: 1.3em; line-height: 1.3; font-family: "IM Fell English", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif; font-size: min(9vw, 5.1dvh); letter-spacing: .02em; color: #e9e5dc; text-align: center; white-space: nowrap; }
+      html:not(.ko) #t-ko, html.ko #t-tx { display: none; }
+      /* The game cannot start here (no WebGL 2, or the build failed to load): say so in all three languages and point to the book. */
+      #fail { display: none; position: fixed; inset: 0; z-index: 4; background: #000; color: #8a8780; align-items: center; justify-content: center; font-family: "IM Fell English", "Noto Serif KR", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "AppleMyungjo", Batang, Georgia, serif; }
+      #fail.on { display: flex; }
+      #fail div { width: min(84vw, 420px); }
+      #fail p { margin: 0 0 44px; font-size: 17px; line-height: 1.9; }
+      #fail p:last-child { margin-bottom: 0; }
+      #fail a { color: #e9e5dc; text-decoration: none; display: inline-block; margin: 10px 28px 0 0; padding: 6px 0; }
+      /* Wide screens: the black beside the portrait game carries the book's own first sentence and its name. */
+      .side { display: none; position: fixed; bottom: 48px; z-index: 2; color: #8a8780; font-family: "IM Fell English", "Noto Serif KR", "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "AppleMyungjo", Batang, Georgia, serif; font-size: 15px; line-height: 1.9; width: min(300px, calc((100vw - 56.25dvh) / 2 - 96px)); }
+      #side-l { left: 48px; font-size: 17px; }
+      #side-r { right: 48px; text-align: right; }
+      #side-r b { display: block; font-weight: 400; font-size: 22px; color: #e9e5dc; }
+      #hub { display: none; position: fixed; left: 48px; top: 40px; z-index: 2; color: #e9e5dc; text-decoration: none; font: 15px/1.9 "IM Fell English", "Noto Serif KR", "Shippori Mincho", "Hiragino Mincho ProN", "AppleMyungjo", Batang, Georgia, serif; }
+      @media (min-width: 1100px) and (min-aspect-ratio: 13/10) { .side, #hub { display: block; } }
+    </style>
+  </head>
+  <body>
+    <div id="wrap"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+    <div id="loading">
+      <div id="stage">
+        <div class="fill" id="t-ko"><img class="dim" src="TemplateData/title_ko.png" alt=""><img class="lit" src="TemplateData/title_ko.png" alt="변신"></div>
+        <div class="fill" id="t-tx"><span class="dim"></span><span class="lit"></span></div>
+      </div>
+    </div>
+    <a id="hub" href="https://tami-u.github.io/world-lit-play/"></a>
+    <p class="side" id="side-l" lang="de">Als Gregor Samsa eines Morgens aus unruhigen Tr&auml;umen erwachte, fand er sich in seinem Bett zu einem ungeheueren Ungeziefer verwandelt.</p>
+    <p class="side" id="side-r"></p>
+    <div id="fail"><div>
+      <p lang="ko">이 브라우저에서는 게임이 열리지 않습니다. 다른 브라우저로 열어 보거나, 책부터 읽어도 좋습니다.<br><a href="https://search.kyobobook.co.kr/search?keyword=%EC%B9%B4%ED%94%84%EC%B9%B4%20%EB%B3%80%EC%8B%A0">원작 읽기</a><a href="https://tami-u.github.io/world-lit-play/?lang=ko">전집으로</a></p>
+      <p lang="en">This browser can&rsquo;t open the game. Try another browser, or start with the book.<br><a href="https://www.gutenberg.org/ebooks/5200">Read the original</a><a href="https://tami-u.github.io/world-lit-play/?lang=en">Back to the collection</a></p>
+      <p lang="ja">このブラウザではゲームを開けません。別のブラウザで開くか、先に本をどうぞ。<br><a href="https://www.aozora.gr.jp/cards/001235/card49866.html">原作を読む</a><a href="https://tami-u.github.io/world-lit-play/?lang=ja">全集へ</a></p>
+    </div></div>
+    <!-- 방문·클릭 수 재기 (GoatCounter, 쿠키 없음). 게임 안 이벤트는 METTrack.jslib 가 보낸다. -->
+    <script data-goatcounter="https://worldlitplay.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+    <script>
+      // Words outside the canvas follow ?lang= or the browser language (the game itself remembers its own setting).
+      var L = (new URLSearchParams(location.search).get("lang") || navigator.language || "en").slice(0, 2).toLowerCase();
+      if (L != "ko" && L != "ja") L = "en";
+      var W = {
+        ko: { title: "변신", by: "프란츠 카프카, 1915", hub: "전집으로", series: "세계문학 플레이전집", page: "변신 — 세계문학 플레이전집 1권", og: "변신 — 프란츠 카프카",
+              desc: "프란츠 카프카의 변신을 십 분짜리 게임으로. 설치 없이 폰과 PC에서 바로 플레이합니다. 결말은 책에서.", short: "게임으로 십 분. 결말은 책에서." },
+        en: { title: "The Metamorphosis", by: "Franz Kafka, 1915", hub: "Back to the collection", series: "Playable Classics", page: "The Metamorphosis — Playable Classics, Vol. 1", og: "The Metamorphosis — Franz Kafka",
+              desc: "Franz Kafka\u2019s The Metamorphosis as a ten-minute game. Nothing to install; it plays right in the browser, on a phone or a computer. The ending is in the book.", short: "Ten minutes as a game. The ending is in the book." },
+        ja: { title: "変身", by: "フランツ・カフカ、1915", hub: "全集へ", series: "世界文学プレイ全集", page: "変身 — 世界文学プレイ全集 第1巻", og: "変身 — フランツ・カフカ",
+              desc: "フランツ・カフカの『変身』を十分のゲームに。インストール不要、スマホでもPCでもそのまま遊べます。結末は本で。", short: "ゲームで十分。結末は本で。" }
+      }[L];
+      document.documentElement.lang = L;
+      // The page's own name and description follow the language too (the hub links here with ?lang=en|ja).
+      document.title = W.page;
+      function meta(sel, v) { var m = document.querySelector(sel); if (m) m.setAttribute("content", v); }
+      meta('meta[name="description"]', W.desc);
+      meta('meta[property="og:site_name"]', W.series);
+      meta('meta[property="og:title"]', W.og);
+      meta('meta[property="og:description"]', W.short);
+      document.documentElement.classList.add(L);
+      document.querySelectorAll("#t-tx span").forEach(function (e) { e.textContent = W.title; });
+      document.querySelector("#side-r").innerHTML = W.by + "<b></b>";
+      document.querySelector("#side-r b").textContent = W.title;
+      var hub = document.querySelector("#hub"); hub.textContent = W.hub; hub.href += "?lang=" + L;
+      if (L != "en" && matchMedia("(min-width: 1100px)").matches) { // only the few glyphs the side text needs
+        var f = document.createElement("link"); f.rel = "stylesheet";
+        f.href = "https://fonts.googleapis.com/css2?family=" + (L == "ko" ? "Noto+Serif+KR" : "Shippori+Mincho") + ":wght@400&display=swap&text=" + encodeURIComponent(W.by + W.title + W.hub);
+        document.head.appendChild(f);
+      }
+      // The lettering fills upward; a line of type fills the way it is read.
+      function fill(p) {
+        var r = 100 - 100 * p;
+        document.querySelector("#t-ko .lit").style.clipPath = "inset(" + r + "% 0 0 0)";
+        document.querySelector("#t-tx .lit").style.clipPath = "inset(0 " + r + "% 0 0)";
+      }
+      // Instead of the engine's red English line: the same thing in three languages, the reader's own first, with a way to the book.
+      var failed = false;
+      function fail(why) {
+        if (why) console.warn(why);
+        if (failed) return;
+        failed = true;
+        var box = document.querySelector("#fail div"), mine = box.querySelector('p[lang="' + L + '"]');
+        if (mine) box.insertBefore(mine, box.firstChild);
+        document.querySelector("#fail").className = "on";
+        document.querySelector("#loading").className = "done";
+      }
+      function hasWebGL2() { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (e) { return false; } }
+      var canvas = document.querySelector("#unity-canvas");
+      var config = {
+        arguments: [],
+        dataUrl: "Build/dcbdc2115059d4512eb052403b9d1b55.data",
+        frameworkUrl: "Build/96d02a7cc7fe5e48eaac2e3b46f0e1b8.framework.js",
+        codeUrl: "Build/90f730e06f7920de47e17504062567f0.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "TM",
+        productName: "MET_Metamorphosis",
+        productVersion: "1.0",
+        showBanner: function (msg, type) { if (type == "error") fail(msg); else console.warn(msg); },
+      };
+      // Cap render resolution on phones; the game is authored at 1080x1920.
+      config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+      var script = document.createElement("script");
+      script.src = "Build/6b738cc2586f30bda173be8fb31d3d90.loader.js";
+      script.onload = function () {
+        createUnityInstance(canvas, config, function (p) {
+          fill(p);
+        }).then(function () {
+          document.querySelector("#loading").className = "done";
+        }).catch(fail);
+      };
+      script.onerror = function () { fail("loader failed to load"); };
+      if (hasWebGL2()) document.body.appendChild(script); else fail("no WebGL 2");
+    </script>
+  </body>
+</html>
